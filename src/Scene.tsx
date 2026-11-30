@@ -13,6 +13,8 @@ type SceneProps = {
   label: string;
   text: string;
   emoji: string;
+  /** Rallenta le animazioni (es. per il finale) */
+  slow?: boolean;
 };
 
 export const Scene: React.FC<SceneProps> = ({
@@ -22,20 +24,38 @@ export const Scene: React.FC<SceneProps> = ({
   label,
   text,
   emoji,
+  slow = false,
 }) => {
   const frame = useCurrentFrame();
   const { fps, durationInFrames } = useVideoConfig();
 
-  const enter = spring({ frame, fps, config: { damping: 14 } });
+  const s = slow ? 2.5 : 1;
+  const enter = spring({
+    frame,
+    fps,
+    config: { damping: slow ? 200 : 14 },
+    durationInFrames: slow ? 45 : undefined,
+  });
+  const fadeOut = slow ? 30 : 10;
   const exit = interpolate(
     frame,
-    [durationInFrames - 10, durationInFrames],
+    [durationInFrames - fadeOut, durationInFrames],
     [1, 0],
     { extrapolateLeft: "clamp", extrapolateRight: "clamp" }
   );
-  const labelIn = spring({ frame: frame - 6, fps, config: { damping: 200 } });
-  const emojiIn = spring({ frame: frame - 14, fps, config: { damping: 10 } });
-  const float = Math.sin(frame / 12) * 10;
+  const labelIn = spring({
+    frame: frame - 6 * s,
+    fps,
+    config: { damping: 200 },
+    durationInFrames: slow ? 40 : undefined,
+  });
+  const emojiIn = spring({
+    frame: frame - 14 * s,
+    fps,
+    config: { damping: slow ? 200 : 10 },
+    durationInFrames: slow ? 40 : undefined,
+  });
+  const float = Math.sin(frame / (12 * s)) * 10;
 
   return (
     <AbsoluteFill

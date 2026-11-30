@@ -5,7 +5,8 @@
   "description": "Reel settimanali per il forno di Bologna, creati con Remotion",
   "scripts": {
     "studio": "remotion studio",
-    "render": "remotion render src/index.ts Reel1 video/reel-1.mp4"
+    "render": "remotion render src/index.ts Reel1 video/reel-1.mp4",
+    "render:2": "remotion render src/index.ts Reel2 video/reel-2.mp4"
   },
   "dependencies": {
     "@remotion/cli": "4.0.290",
